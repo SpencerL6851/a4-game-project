@@ -18,7 +18,7 @@ public class Player
     public float DamageMultiplier;
     public float RangedCooldown;
     public float MeleeCooldown;
-    public float FlightTimer = 0.5f;
+    public float FlightTimer = 0.65f;
 
     // CONSTANTS
 
@@ -137,7 +137,7 @@ public class Player
         if (Position.Y >= Window.Height - Radius) // Bottom
         {
             Grounded = true;
-            FlightTimer = 0.5f;
+            FlightTimer = 0.65f;
             Position.Y = Window.Height - Radius;
             if (Velocity.Y > 0) { Velocity.Y = 0; }
         }

@@ -77,7 +77,38 @@ namespace MohawkGame2D
         /// </summary>
         public void Update()
         {
-            Window.ClearBackground(96);
+            // Drawing Background
+            Window.ClearBackground(new Color(28, 17, 33));
+
+            Draw.LineSize = 0;
+            Draw.FillColor = new(220, 121, 252);
+            Draw.Circle(new Vector2(750, 0), 150);
+
+            Draw.LineSize = 1;
+            Draw.LineColor = new(17, 3, 23);
+            Draw.FillColor = new(33, 5, 43);
+            Draw.Triangle(new Vector2(150, 300), new Vector2(150, 900), new Vector2(555, 900)); // Triangle A
+            Draw.Triangle(new Vector2(1200, 900), new Vector2(1350, 75), new Vector2(1350, 900)); // Triangle B
+
+            Draw.LineColor = new(21, 3, 28);
+            Draw.FillColor = new(42, 6, 55);
+            Draw.Triangle(new Vector2(210, 900), new Vector2(375, 450), new Vector2(570, 900)); // Triangle C
+            Draw.Triangle(new Vector2(855, 900), new Vector2(885, 690), new Vector2(930, 900)); // Triangle D
+            Draw.Quad(new Vector2(1050, 900), new Vector2(1200, 375), new Vector2(1350, 600), new Vector2(1350, 900)); // Triangle E
+
+            Draw.LineColor = new(25, 4, 32);
+            Draw.FillColor = new(49, 7, 64);
+            Draw.Triangle(new Vector2(330, 900), new Vector2(435, 510), new Vector2(510, 900)); // Triangle F
+            Draw.Triangle(new Vector2(810, 900), new Vector2(840, 735), new Vector2(930, 900)); // Triangle G
+            Draw.Triangle(new Vector2(900, 900), new Vector2(1080, 570), new Vector2(1110, 900)); // Triangle H
+
+            Draw.LineColor = new(28, 4, 36);
+            Draw.FillColor = new(57, 9, 73);
+            Draw.Triangle(new Vector2(180, 900), new Vector2(225, 675), new Vector2(300, 900)); // Triangle I
+            Draw.Triangle(new Vector2(375, 900), new Vector2(510, 735), new Vector2(525, 900)); // Triangle J
+            Draw.Triangle(new Vector2(900, 900), new Vector2(975, 600), new Vector2(1155, 900)); // Triangle K
+            Draw.Triangle(new Vector2(1155, 900), new Vector2(1185, 690), new Vector2(1275, 900)); // Triangle L
+
             Text.Color = Color.Black;
             Text.Size = 20;
             //Text.Draw($"Current Action: {Boss.CurrentAction} (Phase {Boss.CurrentPhase}) \nNext Action: {Boss.NextAction} \nCounter: {Boss.ActionCounter} \nTimer: {Boss.ActionTimer} \nAnimation {float.Round(Boss.AnimationPercent * 100)}% Complete \nPosition: {Boss.Position}", new Vector2(150, 0));
@@ -1313,7 +1344,7 @@ namespace MohawkGame2D
             Draw.Rectangle(100, 600, 20, 150);
             Draw.FillColor = new ColorF(0.25f, 0.7f, 1);
             Draw.LineSize = 0;
-            Draw.Rectangle(new(102, 602 + 146 * (1 - Player.FlightTimer / 0.5f)), new(16, 146 * Player.FlightTimer / 0.5f));
+            Draw.Rectangle(new(102, 602 + 146 * (1 - Player.FlightTimer / 0.65f)), new(16, 146 * Player.FlightTimer / 0.65f));
 
             // Player Heal Cooldown Timer
             Draw.LineColor = Draw.FillColor = Color.DarkGray;
