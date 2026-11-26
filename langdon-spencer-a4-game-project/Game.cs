@@ -11,7 +11,7 @@ namespace MohawkGame2D
     /// </summary>
     public class Game
     {
-        private readonly bool debug = true;
+        private readonly bool debug = false;
         private float ActionSpeedMultiplier;
         public char Difficulty = 'H';
         public List<dynamic> Particles = [];
@@ -22,10 +22,9 @@ namespace MohawkGame2D
         // Audio
         Sound playerHurt = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/NPC_Hit_1.wav");
         Sound playerBulletShoot = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/Item_39.wav");
-        Sound playerBulletImpact = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/NPC_Killed_3.wav");
         Sound playerSwordSwing = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/Item_152.wav");
         Sound slashWarning = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/Avatar Of Emptiness Warp.mp3");
-        Sound bossBulletShoot = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/Item_42.wav");
+        Sound enemyBulletShoot = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/Item_42.wav");
         Sound beamCharge = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/Hyper Goner Charge.mp3");
         Sound bossRoar = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/Roar.wav");
         Sound bossDeath = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/NPC_Killed_23.wav");
@@ -54,6 +53,9 @@ namespace MohawkGame2D
         /// </summary>
         public void Setup()
         {
+            Audio.SetVolume(bossHurt, 0.4f);
+            Audio.SetVolume(minionDeath, 0.45f);
+            Audio.SetVolume(minionHurt, 0.45f);
             Window.TargetFPS = 60;
             Window.SetSize(1500, 900);
             ActionSpeedMultiplier = Difficulty switch
@@ -65,11 +67,6 @@ namespace MohawkGame2D
             };
             Boss.Setup();
             Player.Setup(Difficulty);
-            Console.Clear();
-            string CurrentDirectory = System.IO.Directory.GetCurrentDirectory();
-            Console.WriteLine(CurrentDirectory);
-
-
         }
 
         /// <summary>
@@ -83,6 +80,10 @@ namespace MohawkGame2D
             Draw.LineSize = 0;
             Draw.FillColor = new(220, 121, 252);
             Draw.Circle(new Vector2(750, 0), 150);
+            Draw.FillColor = new(220, 121, 252, 16);
+            Draw.Circle(new Vector2(750, 0), 200 + 30 * MathF.Sin(Time.SecondsElapsed));
+            Draw.Circle(new Vector2(750, 0), 230 + 30 * MathF.Sin(2 * Time.SecondsElapsed));
+            Draw.Circle(new Vector2(750, 0), 260 + 30 * MathF.Sin(3 * Time.SecondsElapsed));
 
             Draw.LineSize = 1;
             Draw.LineColor = new(17, 3, 23);
@@ -109,9 +110,9 @@ namespace MohawkGame2D
             Draw.Triangle(new Vector2(900, 900), new Vector2(975, 600), new Vector2(1155, 900)); // Triangle K
             Draw.Triangle(new Vector2(1155, 900), new Vector2(1185, 690), new Vector2(1275, 900)); // Triangle L
 
-            Text.Color = Color.Black;
+            Text.Color = Color.White;
             Text.Size = 20;
-            //Text.Draw($"Current Action: {Boss.CurrentAction} (Phase {Boss.CurrentPhase}) \nNext Action: {Boss.NextAction} \nCounter: {Boss.ActionCounter} \nTimer: {Boss.ActionTimer} \nAnimation {float.Round(Boss.AnimationPercent * 100)}% Complete \nPosition: {Boss.Position}", new Vector2(150, 0));
+            Text.Draw($"Current Action: {Boss.CurrentAction} (Phase {Boss.CurrentPhase}) \nNext Action: {Boss.NextAction} \nCounter: {Boss.ActionCounter} \nTimer: {Boss.ActionTimer} \nAnimation {float.Round(Boss.AnimationPercent * 100)}% Complete \nPosition: {Boss.Position}", new Vector2(150, 0));
             switch (Boss.CurrentPhase)
             {
                 // Phase 1 Logic
@@ -121,7 +122,7 @@ namespace MohawkGame2D
                         {
                             case "Phase Change":
                                 {
-                                    Boss.Direction = -Vector2.UnitY;
+                                    Boss.Direction = Vector2.UnitY;
                                     Window.ClearBackground(new Color(255, 0, 0, 8));
                                     Boss.Position = Boss.TargetPosition + Random.Direction() * 3;
                                     if (Boss.ActionCounter == 0)
@@ -148,12 +149,12 @@ namespace MohawkGame2D
                                     Boss.Direction = Vector2.Normalize(Player.Position - Boss.Position);
                                     if (Boss.AttackCooldown == 0)
                                     {
-                                        Audio.Play(bossBulletShoot);
+                                        Audio.Play(enemyBulletShoot);
                                         Particles.Add(new Bullet(
                                             Position: Boss.Position + Boss.Radius * Boss.Direction,
                                             Velocity: 12.5f * Boss.Direction * ActionSpeedMultiplier,
                                             Acceleration: Vector2.Zero,
-                                            ColorPalette: [new(1, 0, 0), new(0)],
+                                            ColorPalette: [new(220f / 255, 121f / 255, 252f / 255), new(0)],
                                             Radius: 20,
                                             Lifetime: 5,
                                             BaseDamage: 7,
@@ -224,7 +225,7 @@ namespace MohawkGame2D
                                             int dustAmount = Random.Integer(10, 18);
                                             for (int i = 0; i < dustAmount; i++)
                                             {
-                                                Particles.Add(new Dust(Boss.Position + new Vector2(Random.Float(-Boss.Radius, Boss.Radius), Boss.Radius), 8 * Random.PointInCircle() + new Vector2(0, -7.5f), new Vector2(0, 20), [new(0)], Random.Float(1, 3), Random.Float(3, 6)));
+                                                Particles.Add(new Dust(Boss.Position + new Vector2(Random.Float(-Boss.Radius, Boss.Radius), Boss.Radius), 8 * Random.PointInCircle() + new Vector2(0, -7.5f), new Vector2(0, 20), [new(110f / 255, 60f / 255, 176f / 255)], Random.Float(1, 3), Random.Float(3, 6)));
                                             }
                                             Boss.Velocity = Vector2.Zero;
                                             Boss.CurrentAction = "Zooming";
@@ -263,15 +264,16 @@ namespace MohawkGame2D
                                     }
                                     else
                                     {
-                                        if (Boss.ActionCounter == 0) { Audio.Play(bossRoar); }
                                         Window.ClearBackground(new Color(255, 0, 0, 8));
-                                        Boss.Position = Boss.TargetPosition + Random.Direction() * 3;
-                                        if (Boss.ActionTimer <= Boss.ActionDuration * (1 - Boss.ActionCounter / (20 * Boss.ActionDuration)))
+
+                                        if (Boss.ActionCounter == 0)
                                         {
-                                            Boss.Direction = RotateVector(Vector2.UnitY, Random.Float(-5, 5), true);
-                                            Particles.Add(new Shockwave(Boss.Position, [new(1f)], 0.25f, 7.5f, Boss.Radius, Boss.Radius * 3, 0, 0, false, true));
+                                            Audio.Play(bossRoar);
+                                            Particles.Add(new Shockwave(Boss.Position, [new(1f)], 0.75f, 20f, Boss.Radius + 20, Vector2.Distance(Vector2.Zero, Window.Size) / 2, 0, 0, false, true));
                                             Boss.ActionCounter++;
                                         }
+                                        Boss.Direction = RotateVector(Vector2.UnitY, Random.Float(-3, 3), true);
+                                        Boss.Position = Boss.TargetPosition + Random.Direction() * 3;
                                         if (Boss.AnimationPercent == 1)
                                         {
                                             Boss.LockToScreen = true;
@@ -312,7 +314,7 @@ namespace MohawkGame2D
                                 }
                             case "Idle":
                                 {
-                                    Boss.Direction = -Vector2.UnitY;
+                                    Boss.Direction = Vector2.UnitY;
                                     if (Boss.AnimationPercent == 1)
                                     {
                                         Boss.CurrentAction = Boss.NextAction;
@@ -364,7 +366,7 @@ namespace MohawkGame2D
                         {
                             case "Phase Change":
                                 {
-                                    Boss.Direction = -Vector2.UnitY;
+                                    Boss.Direction = Vector2.UnitY;
                                     Window.ClearBackground(new Color(255, 0, 0, 8));
                                     Boss.Position = Boss.TargetPosition + Random.Direction() * 3;
                                     if (Boss.ActionCounter == 0)
@@ -390,15 +392,15 @@ namespace MohawkGame2D
                                     if (Boss.AttackCooldown == 0)
                                     {
                                         Boss.Direction = Vector2.Normalize(Player.Position - Boss.Position);
-                                        Vector2[] _ = Difficulty switch { 'E' => Boss.GetBulletFanVectors(Boss.Direction, 75, 7), 'H' => Boss.GetBulletFanVectors(Boss.Direction, 90, 13), 'N' or _ => Boss.GetBulletFanVectors(Boss.Direction, 75, 7) };
+                                        Vector2[] _ = Difficulty switch { 'E' => Boss.GetBulletFanVectors(Boss.Direction, 70, 7), 'H' => Boss.GetBulletFanVectors(Boss.Direction, 90, 11), 'N' or _ => Boss.GetBulletFanVectors(Boss.Direction, 80, 9) };
                                         for (int i = 0; i < _.Length; i++)
                                         {
-                                            Audio.Play(bossBulletShoot);
+                                            Audio.Play(enemyBulletShoot);
                                             Particles.Add(new Bullet(
                                                 Position: Boss.Position + Boss.Radius * _[i],
                                                 Velocity: 10f * _[i] * ActionSpeedMultiplier,
                                                 Acceleration: Vector2.Zero,
-                                                ColorPalette: [new(1, 0, 0), new(0)],
+                                                ColorPalette: [new(220f / 255, 121f / 255, 252f / 255), new(0)],
                                                 Radius: 7.5f,
                                                 Lifetime: 5,
                                                 BaseDamage: 7,
@@ -456,7 +458,7 @@ namespace MohawkGame2D
                                             Audio.Stop(beamCharge);
                                             Boss.TargetPosition = Boss.Position + Boss.Radius * Vector2.UnitY;
                                             Boss.ActionTimer = Boss.ActionDuration = 2f / ActionSpeedMultiplier;
-                                            Particles.Add(new Beam(Boss, Boss.Direction, true, [new(1, 0, 0), new(0.15f, 0, 0)], Boss.ActionDuration, Boss.Radius * 1.25f, 1, 1, false));
+                                            Particles.Add(new Beam(Boss, Boss.Direction, true, [new(220f / 255, 121f / 255, 252f / 255), new(0)], Boss.ActionDuration, Boss.Radius * 1.25f, 1, 1, false));
                                             Boss.Velocity = Vector2.Zero;
                                             Boss.CurrentAction = "Zooming";
                                             Boss.ZoomStartPosition = Boss.Position;
@@ -509,7 +511,7 @@ namespace MohawkGame2D
                                             case "Shoot Bullet Fan":
                                                 {
                                                     Boss.NextAction = "Summon";
-                                                    Boss.ActionCounter = Difficulty switch { 'E' => 3, 'N' => 3, 'H' => 4, _ => 3 };
+                                                    Boss.ActionCounter = Difficulty switch { 'E' => 2, 'N' => 3, 'H' => 4, _ => 3 };
                                                     Boss.ActionTimer = Boss.ActionDuration = 1.5f / ActionSpeedMultiplier;
                                                     break;
                                                 }
@@ -521,6 +523,7 @@ namespace MohawkGame2D
                                                 }
                                             case "Beam":
                                                 {
+                                                    Boss.ActionCounter = 4;
                                                     break;
                                                 }
                                         }
@@ -541,7 +544,7 @@ namespace MohawkGame2D
                         {
                             case "Phase Change":
                                 {
-                                    Boss.Direction = -Vector2.UnitY;
+                                    Boss.Direction = Vector2.UnitY;
                                     Window.ClearBackground(new Color(255, 0, 0, 8));
                                     Boss.Position = Boss.TargetPosition + Random.Direction() * 3;
                                     if (Boss.ActionCounter == 0)
@@ -568,13 +571,13 @@ namespace MohawkGame2D
                                     if (Boss.ActionCounter == 0)
                                     {
                                         Audio.Play(beamCharge);
-                                        Particles.Add(new Shockwave(Boss.Position, [new(1, 0, 0)], Boss.ActionDuration, Boss.Radius / 3, Vector2.Distance(Vector2.Zero, Window.Size) / 2, 0, 0, 0, false, false));
+                                        Particles.Add(new Shockwave(Boss.Position, [new(220f / 255, 121f / 255, 252f / 255)], Boss.ActionDuration, Boss.Radius / 3, Vector2.Distance(Vector2.Zero, Window.Size) / 2, 0, 0, 0, false, false));
                                         Boss.ActionCounter++;
                                     }
                                     Vector2 randomDirection = Random.Direction();
                                     float randomLifetime = Random.Float(0.5f, MathF.Min(3, Boss.ActionTimer));
                                     float distanceFromCenter = Boss.Radius * Random.Float(2.75f, 5.5f);
-                                    Particles.Add(new Dust(Boss.Position + randomDirection * distanceFromCenter, -randomDirection * distanceFromCenter / randomLifetime * Time.DeltaTime, Vector2.Zero, [new(1, 0, 0)], randomLifetime, Random.Float(8, 12)));
+                                    Particles.Add(new Dust(Boss.Position + randomDirection * distanceFromCenter, -randomDirection * distanceFromCenter / randomLifetime * Time.DeltaTime, Vector2.Zero, [new(220f / 255, 121f / 255, 252f / 255)], randomLifetime, Random.Float(8, 12)));
                                     Boss.TargetPosition = Player.Position;
                                     Boss.Direction = Vector2.Normalize(Boss.TargetPosition - Boss.Position);
                                     Draw.LineColor = new ColorF(0.75f, 0, 0, 0.5f * Boss.AnimationPercent);
@@ -598,7 +601,7 @@ namespace MohawkGame2D
                                     if (Boss.ActionCounter == 0)
                                     {
                                         Boss.ActionCounter++;
-                                        Particles.Add(new Beam(Boss, Boss.Direction, true, [new(1, 0, 0), new(0.15f, 0, 0)], Boss.ActionDuration, Boss.Radius * 4.25f, 4, 1, false));
+                                        Particles.Add(new Beam(Boss, Boss.Direction, true, [new(220f / 255, 121f / 255, 252f / 255), new(0)], Boss.ActionDuration, Boss.Radius * 4.25f, 4, 1, false));
                                     }
                                     if (Boss.AnimationPercent == 1)
                                     {
@@ -618,12 +621,12 @@ namespace MohawkGame2D
                                         Vector2[] _ = Boss.GetBulletFanVectors(Vector2.UnitY, 45, Difficulty switch { 'E' => 3, 'N' => 5, 'H' => 7, _ => 5 });
                                         for (int i = 0; i < _.Length; i++)
                                         {
-                                            Audio.Play(bossBulletShoot);
+                                            Audio.Play(enemyBulletShoot);
                                             Particles.Add(new Bullet(
                                                 Position: Boss.Position + Boss.Radius * _[i],
                                                 Velocity: 10f * _[i] * ActionSpeedMultiplier,
                                                 Acceleration: Vector2.Zero,
-                                                ColorPalette: [new(1, 0, 0), new(0)],
+                                                ColorPalette: [new(220f / 255, 121f / 255, 252f / 255), new(0)],
                                                 Radius: 12.5f,
                                                 Lifetime: 5,
                                                 BaseDamage: 7,
@@ -693,7 +696,7 @@ namespace MohawkGame2D
                                 }
                             case "Idle":
                                 {
-                                    Boss.Direction = -Vector2.UnitY;
+                                    Boss.Direction = Vector2.UnitY;
                                     if (Boss.NextAction == "Beam")
                                     {
                                         Boss.Direction = Vector2.Normalize(Boss.TargetPosition - Boss.Position);
@@ -766,14 +769,14 @@ namespace MohawkGame2D
                                         Boss.Alpha = 0;
                                         for (int i = 0; i < 100; i++)
                                         {
-                                            Particles.Add(new Dust(Boss.Position, Random.PointInCircle() * 12.5f, new Vector2(0, Random.Float(12.5f, 17.5f)), [new(Random.Float(0.25f, 0.8f), 0, 0)], Random.Float(1, 3), Boss.Radius / Random.Float(3, 5)));
+                                            Particles.Add(new Dust(Boss.Position, Random.PointInCircle() * 12.5f, new Vector2(0, Random.Float(12.5f, 17.5f)), [new(220f / 255, 121f / 255, 252f / 255)], Random.Float(1, 3), Boss.Radius / Random.Float(3, 5)));
                                         }
-                                        Particles.Add(new Shockwave(Boss.Position, [new(0.6f, 0.2f, 0.2f, 0.5f)], 1, Boss.Radius, 0, Vector2.Distance(new(), Window.Size) / 2, 0, 0, false, false));
-                                        Particles.Add(new Shockwave(Boss.Position, [new(0.6f, 0.2f, 0.2f, 0.5f)], 1.5f, Boss.Radius / 1.5f, 0, Vector2.Distance(new(), Window.Size) / 2, 0, 0, false, false));
-                                        Particles.Add(new Shockwave(Boss.Position, [new(0.6f, 0.2f, 0.2f, 0.5f)], 2, Boss.Radius / 2, 0, Vector2.Distance(new(), Window.Size) / 2, 0, 0, false, false));
+                                        Particles.Add(new Shockwave(Boss.Position, [new(220f / 255, 121f / 255, 252f / 255)], 1, Boss.Radius, 0, Vector2.Distance(new(), Window.Size) / 2, 0, 0, false, false));
+                                        Particles.Add(new Shockwave(Boss.Position, [new(220f / 255, 121f / 255, 252f / 255)], 1.5f, Boss.Radius / 1.5f, 0, Vector2.Distance(new(), Window.Size) / 2, 0, 0, false, false));
+                                        Particles.Add(new Shockwave(Boss.Position, [new(220f / 255, 121f / 255, 252f / 255)], 2, Boss.Radius / 2, 0, Vector2.Distance(new(), Window.Size) / 2, 0, 0, false, false));
                                         Boss.ActionCounter++;
                                     }
-                                    Boss.Direction = -Vector2.UnitY;
+                                    Boss.Direction = Vector2.UnitY;
                                     break;
                                 }
                             case "Spin":
@@ -784,12 +787,12 @@ namespace MohawkGame2D
                                     {
                                         Vector2 randomDirection = Random.Direction();
                                         float _ = Random.Float(7.5f, 12.5f);
-                                        Audio.Play(bossBulletShoot);
+                                        Audio.Play(enemyBulletShoot);
                                         Particles.Add(new Bullet(
                                             Position: Boss.Position + Boss.Radius * 1.25f * randomDirection,
-                                            Velocity: _ * 0.7f * randomDirection * ActionSpeedMultiplier,
+                                            Velocity: _ * 0.7f * randomDirection,
                                             Acceleration: Vector2.UnitY * 0.75f * _,
-                                            ColorPalette: [new(1, 0, 0), new(0)],
+                                            ColorPalette: [new(220f / 255, 121f / 255, 252f / 255), new(0)],
                                             Radius: 20 - _,
                                             Lifetime: 5,
                                             BaseDamage: 12,
@@ -797,7 +800,7 @@ namespace MohawkGame2D
                                             Homing: false,
                                             IsFriendly: false
                                             ));
-                                        Boss.AttackCooldown = Boss.ActionDuration / 500;
+                                        Boss.AttackCooldown = Boss.ActionDuration / 500 / ActionSpeedMultiplier;
                                     }
                                     if (Boss.AnimationPercent == 1)
                                     {
@@ -810,6 +813,7 @@ namespace MohawkGame2D
                             case "Slash":
                                 {
                                     Audio.Stop(Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/Asriel Beam Hold.mp3"));
+                                    Audio.Stop(Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/Undertale_-_Blast.mp3"));
                                     Boss.Invincible = true;
                                     switch (Boss.ActionCounter)
                                     {
@@ -844,7 +848,7 @@ namespace MohawkGame2D
                                             }
                                         case int c when c % 2 == 0:
                                             {
-                                                if (Boss.Direction == -Vector2.UnitY)
+                                                if (Boss.Direction == Vector2.UnitY)
                                                 {
                                                     Audio.Play(slashWarning);
                                                     Boss.Direction = RotateVector(Vector2.UnitX, Random.Float(-15, 15), true);
@@ -868,7 +872,7 @@ namespace MohawkGame2D
                                             }
                                         case int c when c % 2 == 1:
                                             {
-                                                if (Boss.Direction != -Vector2.UnitY)
+                                                if (Boss.Direction != Vector2.UnitY)
                                                 {
                                                     for (int i = -1; i <= 1; i += 2)
                                                     {
@@ -878,7 +882,7 @@ namespace MohawkGame2D
                                                                 Vector2.Lerp(new Vector2(Window.Width * 0.5f, Window.Height * 0.5f) - Boss.Direction * (Window.Width * 0.5f - 150), new Vector2(Window.Width * 0.5f, Window.Height * 0.5f) + Boss.Direction * (Window.Width * 0.5f - 150), (0.5f + j) / Difficulty switch { 'E' => 7, 'N' => 10, 'H' => 13, _ => 10 }) + Boss.Radius * RotateVector(Boss.Direction, 90 * i, true),
                                                                 0.01f * RotateVector(Boss.Direction, 90 * i, true),
                                                                 25 * RotateVector(Boss.Direction, 90 * i, true),
-                                                                [new(1, 0, 0), new(0)],
+                                                                [new(220f / 255, 121f / 255, 252f / 255), new(0)],
                                                                 12.5f / ActionSpeedMultiplier,
                                                                 2,
                                                                 15,
@@ -888,8 +892,8 @@ namespace MohawkGame2D
                                                                 ));
                                                         }
                                                     }
-                                                    Particles.Add(new Beam(new Vector2(Window.Width * 0.5f, Window.Height * 0.5f) - Boss.Direction * Window.Width, Boss.Direction, [new(1, 0, 0), new(0.15f, 0, 0)], Boss.ActionDuration * 0.8f, Boss.Radius, 0, 0, false));
-                                                    Boss.Direction = -Vector2.UnitY;
+                                                    Particles.Add(new Beam(new Vector2(Window.Width * 0.5f, Window.Height * 0.5f) - Boss.Direction * Window.Width, Boss.Direction, [new(220f / 255, 121f / 255, 252f / 255), new(0)], Boss.ActionDuration * 0.8f, Boss.Radius, 0, 0, false));
+                                                    Boss.Direction = Vector2.UnitY;
                                                 }
 
                                                 if (Boss.AnimationPercent == 1)
@@ -932,12 +936,12 @@ namespace MohawkGame2D
                                     if (!Audio.IsPlaying(beamCharge))
                                     {
                                         Audio.Play(beamCharge);
-                                        Particles.Add(new Shockwave(Boss.Position, [new(1, 0, 0)], Boss.ActionDuration, Boss.Radius / 3, Vector2.Distance(Vector2.Zero, Window.Size) / 2, 0, 0, 0, false, false));
+                                        Particles.Add(new Shockwave(Boss.Position, [new(220f / 255, 121f / 255, 252f / 255)], Boss.ActionDuration, Boss.Radius / 3, Vector2.Distance(Vector2.Zero, Window.Size) / 2, 0, 0, 0, false, false));
                                     }
                                     Vector2 randomDirection = Random.Direction();
                                     float randomLifetime = Random.Float(0.5f, MathF.Min(3, Boss.ActionTimer));
                                     float distanceFromCenter = Boss.Radius * Random.Float(2.75f, 5.5f);
-                                    Particles.Add(new Dust(Boss.Position + randomDirection * distanceFromCenter, -randomDirection * distanceFromCenter / randomLifetime * Time.DeltaTime, Vector2.Zero, [new(1, 0, 0)], randomLifetime, Random.Float(8, 12)));
+                                    Particles.Add(new Dust(Boss.Position + randomDirection * distanceFromCenter, -randomDirection * distanceFromCenter / randomLifetime * Time.DeltaTime, Vector2.Zero, [new(220f / 255, 121f / 255, 252f / 255)], randomLifetime, Random.Float(8, 12)));
                                     Boss.TargetPosition = Player.Position;
                                     Boss.Direction = Vector2.Normalize(Boss.TargetPosition - Boss.Position);
                                     Draw.LineColor = new ColorF(0.75f, 0, 0, 0.5f * Boss.AnimationPercent);
@@ -968,7 +972,7 @@ namespace MohawkGame2D
                                         Vector2[] _ = Boss.GetBulletFanVectors(Boss.Direction, Difficulty switch { 'E' => 95, 'N' => 120, 'H' => 145, _ => 5 }, Difficulty switch { 'E' => 3, 'N' => 5, 'H' => 9, _ => 5 });
                                         for (int i = 0; i < _.Length; i++)
                                         {
-                                            Particles.Add(new Beam(Boss, _[i], true, [new(1, 0, 0), new(0.15f, 0, 0)], Boss.ActionDuration, Boss.Radius, 8, 1, false));
+                                            Particles.Add(new Beam(Boss, _[i], true, [new(220f / 255, 121f / 255, 252f / 255), new(0)], Boss.ActionDuration, Boss.Radius, 8, 1, false));
                                         }
                                     }
                                     if (Boss.AnimationPercent == 1)
@@ -999,7 +1003,7 @@ namespace MohawkGame2D
                                 }
                             case "Idle":
                                 {
-                                    Boss.Direction = -Vector2.UnitY;
+                                    Boss.Direction = Vector2.UnitY;
                                     if (Boss.NextAction == "Beam")
                                     {
                                         Boss.Direction = Vector2.Normalize(Boss.TargetPosition - Boss.Position);
@@ -1066,11 +1070,21 @@ namespace MohawkGame2D
                         break;
                     }
             }
-            if (Boss.CurrentHealth == 0 & !(Boss.CurrentAction == "Defeat" | Boss.NextAction == "Defeat"))
+            if (Boss.CurrentHealth == 0)
             {
-                Boss.CurrentAction = "Defeat";
-                Boss.ActionCounter = 0;
-                Boss.ActionDuration = Boss.ActionTimer = 0;
+                Text.Size = 80;
+                Text.Color = Color.White;
+                if (Time.SecondsElapsed * 8 % 2 == 0)
+                {
+                    Text.Color = Color.Green;
+                }
+                Text.Draw("YOU WIN!", Window.Size / 2 - new Vector2(160, 0));
+                if (!(Boss.CurrentAction == "Defeat" | Boss.NextAction == "Defeat"))
+                {
+                    Boss.CurrentAction = "Defeat";
+                    Boss.ActionCounter = 0;
+                    Boss.ActionDuration = Boss.ActionTimer = 0;
+                }
             }
             else if (Boss.CurrentHealth <= (int)(Boss.MaxHealth * (1 - 0.25f * Boss.CurrentPhase)) & !(Boss.CurrentAction == "Phase Change" | Boss.NextAction == "Phase Change") & !(Boss.CurrentAction == "Defeat" | Boss.NextAction == "Defeat"))
             {
@@ -1151,11 +1165,11 @@ namespace MohawkGame2D
                         {
                             if (Particles[i].IsHittingTarget(Boss, 0.95f) & Boss.IFrames == 0 & !Boss.Invincible)
                             {
+                                Audio.SetPitch(bossHurt, Random.Float(0.85f, 1.15f));
                                 Audio.Play(bossHurt);
                                 Boss.Damage(Particles[i].Damage, Particles[i].IFrames);
                                 if (Particles[i] is Bullet)
                                 {
-                                    Audio.Play(playerBulletImpact);
                                     int dustAmount = Random.Integer(3, 7);
                                     for (int j = 0; j < dustAmount; j++)
                                     {
@@ -1169,11 +1183,11 @@ namespace MohawkGame2D
                             {
                                 if (Particles[i].IsHittingTarget(enemy, 0.95f) & enemy.IFrames == 0)
                                 {
+                                    Audio.SetPitch(minionHurt, Random.Float(0.85f, 1.15f));
                                     Audio.Play(minionHurt);
                                     enemy.Damage(Particles[i].Damage, Particles[i].IFrames);
                                     if (Particles[i] is Bullet)
                                     {
-                                        Audio.Play(playerBulletImpact);
                                         int dustAmount = Random.Integer(3, 7);
                                         for (int j = 0; j < dustAmount; j++)
                                         {
@@ -1190,6 +1204,7 @@ namespace MohawkGame2D
                         {
                             if (Particles[i].IsHittingTarget(Player, 0.95f) & Player.IFrames == 0)
                             {
+                                Audio.SetPitch(playerHurt, Random.Float(0.85f, 1.15f));
                                 Audio.Play(playerHurt);
                                 Player.Damage(Particles[i].Damage, Particles[i].IFrames);
                                 if (Particles[i] is Bullet)
@@ -1266,7 +1281,8 @@ namespace MohawkGame2D
                             {
                                 if (enemy.AttackCooldown == 0)
                                 {
-                                    Particles.Add(new Bullet(enemy.Position + enemy.Radius * 1.4f * Vector2.Normalize(Player.Position - enemy.Position), 5 * Vector2.Normalize(Player.Position - enemy.Position) * ActionSpeedMultiplier, Vector2.Zero, [new(1, 0, 0), new(0)], enemy.Radius * 0.4f, 4, enemy.AttackDamage, 5, false, false));
+                                    Audio.Play(enemyBulletShoot);
+                                    Particles.Add(new Bullet(enemy.Position + enemy.Radius * 1.4f * Vector2.Normalize(Player.Position - enemy.Position), 5 * Vector2.Normalize(Player.Position - enemy.Position) * ActionSpeedMultiplier, Vector2.Zero, [new(220f / 255, 121f / 255, 252f / 255), new(0)], enemy.Radius * 0.4f, 4, enemy.AttackDamage, 5, false, false));
                                     enemy.AttackCooldown = 1.25f;
                                 }
                             }
@@ -1282,11 +1298,12 @@ namespace MohawkGame2D
                             enemy.Position = Boss.Position + (Boss.Radius + 60) * RotateVector(Vector2.UnitX, 180 * animationTime + 360f / Difficulty switch { 'E' => 7, 'N' => 10, 'H' => 13, _ => 10 } * enemy.EnemyID, true);
                             if (enemy.AttackCooldown == 0)
                             {
+                                Audio.Play(enemyBulletShoot);
                                 Particles.Add(new Bullet(
                                     enemy.Position + enemy.Radius * 1.8f * Vector2.Normalize(Player.Position - enemy.Position),
                                     12.5f * Vector2.Normalize(Vector2.Lerp(Vector2.Normalize(Player.Position - enemy.Position), RotateVector(Vector2.UnitX, 180 * animationTime + 360f / Difficulty switch { 'E' => 7, 'N' => 10, 'H' => 13, _ => 10 } * enemy.EnemyID, true), 0.75f)) / ActionSpeedMultiplier,
                                     Vector2.Zero,
-                                    [new(1, 0, 0), new(0)],
+                                    [new(220f / 255, 121f / 255, 252f / 255), new(0)],
                                     enemy.Radius * 0.8f,
                                     4,
                                     enemy.AttackDamage,
@@ -1347,9 +1364,11 @@ namespace MohawkGame2D
             Draw.Rectangle(new(102, 602 + 146 * (1 - Player.FlightTimer / 0.65f)), new(16, 146 * Player.FlightTimer / 0.65f));
 
             // Player Heal Cooldown Timer
-            Draw.LineColor = Draw.FillColor = Color.DarkGray;
+            Draw.LineColor = Color.DarkGray;
+            Draw.FillColor = new(30, 96, 30);
             Draw.LineSize = 2;
             Draw.Circle(new Vector2(110, 840), 20);
+            Text.Size = 20;
             Text.Color = new(0, 196, 0);
             Draw.FillColor = new(24, 128, 24);
 
@@ -1358,7 +1377,7 @@ namespace MohawkGame2D
                 case 'E':
                     {
                         Draw.Arc(110, 840, 40, 40, 270, 270 + 360 * (Player.HealCooldown / 45));
-                        Text.Draw("∞", new Vector2(100, 830));
+                        Text.Draw("X", new Vector2(105, 830));
                         break;
                     }
                 case 'N' or 'H':
@@ -1370,7 +1389,6 @@ namespace MohawkGame2D
             }
 
             // Boss Health Bar and Text
-            Text.Size = 20;
             Text.Color = Color.Red;
             float textOffset;
             if (Boss.CurrentHealth > 0)

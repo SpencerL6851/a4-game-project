@@ -8,7 +8,7 @@ public class Boss
     // PROPERTIES
     public Vector2 Position;
     public Vector2 Velocity;
-    public Vector2 Direction = -Vector2.UnitY;
+    public Vector2 Direction = Vector2.UnitY;
     public Vector2 TargetPosition;
     public Vector2 ZoomStartPosition;
     public bool Invincible = true;
@@ -29,7 +29,7 @@ public class Boss
     // CONSTANTS
     public int MaxHealth = 7500;
     public int ContactDamage = 50;
-    public float Radius = 45;
+    public float Radius = 50;
 
     // METHODS
 
@@ -134,13 +134,30 @@ public class Boss
         }
 
         // Rendering Body
-        Draw.FillColor = new ColorF(0.6f, 0.2f, 0.2f, Alpha);
-        Draw.LineColor = new ColorF(0.4f, 0.13f, 0.13f, Alpha);
+        
+        float angle = (MathF.Atan2(Direction.Y, Direction.X) * 180f / MathF.PI) - 90;
+        Draw.FillColor = new ColorF(59f / 255, 9f / 255, 77f / 255, Alpha);
+        Draw.LineColor = new ColorF(0, Alpha);
         Draw.LineSize = 2;
-        float angle = MathF.Atan2(Direction.Y, Direction.X) * 180f / MathF.PI;
-        Draw.Quad(Position + RotateVector(new Vector2(0, -1.15f * Radius), angle + 90, true), Position + RotateVector(new Vector2(Radius * 1.15f, -Radius * 0.85f), angle + 90, true), Position + RotateVector(new Vector2(Radius * 1.05f, Radius), angle + 90, true), Position);
-        Draw.Quad(Position + RotateVector(new Vector2(0, -1.15f * Radius), angle + 90, true), Position + RotateVector(new Vector2(-Radius * 1.15f, -Radius * 0.85f), angle + 90, true), Position + RotateVector(new Vector2(-Radius * 1.05f, Radius), angle + 90, true), Position);
-        Draw.Circle(Position, Radius);
+        Draw.Quad(Position + RotateVector(new Vector2(0, -1.15f * Radius), angle, true), Position + RotateVector(new Vector2(Radius * 1.15f, -Radius * 0.85f), angle, true), Position + RotateVector(new Vector2(Radius * 1.05f, Radius), angle, true), Position);
+        Draw.Quad(Position + RotateVector(new Vector2(0, -1.15f * Radius), angle, true), Position + RotateVector(new Vector2(-Radius * 1.15f, -Radius * 0.85f), angle, true), Position + RotateVector(new Vector2(-Radius * 1.05f, Radius), angle, true), Position);
+
+        Draw.FillColor = new ColorF(79f / 255, 12f / 255, 103f / 255, Alpha);
+        Draw.Quad(Position + RotateVector(new Vector2(Radius * 0.3f, -Radius), angle, true), Position + RotateVector(new Vector2(Radius * 0.5f, Radius * -1.2f), angle, true), Position + RotateVector(new Vector2(Radius, Radius * -0.4f), angle, true), Position + RotateVector(new Vector2(Radius * 0.3f, Radius), angle, true));
+        Draw.Quad(Position + RotateVector(new Vector2(Radius * -0.3f, -Radius), angle, true), Position + RotateVector(new Vector2(Radius * -0.5f, Radius * -1.2f), angle, true), Position + RotateVector(new Vector2(-Radius, Radius * -0.4f), angle, true), Position + RotateVector(new Vector2(Radius * -0.3f, Radius), angle, true));
+
+        Draw.FillColor = new ColorF(99f / 255, 15f / 255, 129f / 255, Alpha);
+        Draw.Quad(Position + RotateVector(new Vector2(0, Radius), angle, true), Position + RotateVector(new Vector2(Radius, 0), angle, true), Position + RotateVector(new Vector2(0, -Radius), angle, true), Position + RotateVector(new Vector2(-Radius, 0), angle, true));
+        Draw.Line(Position + RotateVector(new Vector2(0, Radius), angle, true), Position + RotateVector(new Vector2(0, -Radius), angle, true));
+        Draw.Quad(Position + RotateVector(new Vector2(Radius * 0.5f, Radius * 0.5f), angle, true), Position + RotateVector(new Vector2(Radius * 0.4f, Radius * 0.5f), angle, true), Position + RotateVector(new Vector2(0, Radius * 0.3f), angle, true), Position + RotateVector(new Vector2(0, Radius), angle, true));
+        Draw.Quad(Position + RotateVector(new Vector2(Radius * -0.5f, Radius * 0.5f), angle, true), Position + RotateVector(new Vector2(Radius * -0.4f, Radius * 0.5f), angle, true), Position + RotateVector(new Vector2(0, Radius * 0.3f), angle, true), Position + RotateVector(new Vector2(0, Radius), angle, true));
+
+        Draw.FillColor = new ColorF(119f / 255, 18f / 255, 155f / 255, Alpha);
+        Draw.Triangle(Position + RotateVector(new Vector2(Radius * 0.7f, Radius * 0.9f), angle, true), Position + RotateVector(new Vector2(Radius * 0.9f, Radius * -0.4f), angle, true), Position + RotateVector(new Vector2(Radius * 0.1f, Radius * -1.1f), angle, true));
+        Draw.Triangle(Position + RotateVector(new Vector2(Radius * -0.7f, Radius * 0.9f), angle, true), Position + RotateVector(new Vector2(Radius * -0.9f, Radius * -0.4f), angle, true), Position + RotateVector(new Vector2(Radius * -0.1f, Radius * -1.1f), angle, true));
+
+        Draw.FillColor = new ColorF(1, Alpha);
+        Draw.Circle(Position, Radius * 0.2f);
 
         // Rendering Shield
         if (Invincible & CurrentAction != "Defeat")

@@ -236,6 +236,8 @@ internal class Beam : Projectile
     {
         Sound beamShoot = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/Undertale_-_Blast.mp3");
         Sound beamSustain = Audio.LoadSound("../../../../langdon-spencer-a4-game-project/Sound Effects/Asriel Beam Hold.mp3");
+        Audio.SetVolume(beamShoot, 0.6f);
+        Audio.SetVolume(beamSustain, 0.6f);
         if (Source != null)
         {
             if (LockToSource) { Position = Source.Position + (Source.Radius + Width + 5) * Direction; }

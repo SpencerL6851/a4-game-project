@@ -36,33 +36,33 @@ public class Minion
         {
             case "Basic":
                 {
-                    CurrentHealth = MaxHealth = 50;
+                    CurrentHealth = MaxHealth = 75;
                     ContactDamage = 15;
                     AttackDamage = 15;
                     Radius = 20;
                     AttackRange = 150;
-                    ColorPallete = [new(153f / 255, 51f / 255, 51f / 255), new(73f / 255, 25f / 255, 25f / 255)];
+                    ColorPallete = [new(220f / 255, 121f / 255, 252f / 255), new(0)];
                     break;
                 }
             case "Flying":
                 {
-                    CurrentHealth = MaxHealth = 30;
+                    CurrentHealth = MaxHealth = 50;
                     ContactDamage = 5;
                     AttackDamage = 20;
                     Radius = 18;
                     AttackRange = 400;
-                    ColorPallete = [new(153f / 255, 85f / 255, 51f / 255), new(77f / 255, 42f / 255, 25f / 255)];
+                    ColorPallete = [new(198f / 255, 83f / 255, 224f / 255), new(0)];
                     break;
                 }
             case "Orbiting":
                 {
                     AttackCooldown = 1.25f;
-                    CurrentHealth = MaxHealth = 135;
+                    CurrentHealth = MaxHealth = 150;
                     ContactDamage = 0;
                     AttackDamage = 35;
                     Radius = 15;
                     AttackRange = -1;
-                    ColorPallete = [new(82f / 255, 18f / 255, 15f / 255), new(41f / 255, 9f / 255, 7f / 255)];
+                    ColorPallete = [new(105f / 255, 42f / 255, 125f / 255), new(0)];
                     break;
                 }
             default:
